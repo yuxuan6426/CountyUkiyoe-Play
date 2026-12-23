@@ -1,0 +1,15 @@
+# CountyUkiyoe-Play
+
+> You want to try selling ten servings at the Saturday market. Your assistant turns the costs into a checklist. Follow one exchange to see how it yields two different character cards.
+
+- [Repository](https://github.com/yuxuan6426/CountyUkiyoe-Play)
+- [中英文任务指南](https://yuxuan6426.github.io/CountyUkiyoe-Play/guide/)
+- [English guide](https://yuxuan6426.github.io/CountyUkiyoe-Play/guide/?lang=en)
+- [Instructions](https://raw.githubusercontent.com/yuxuan6426/CountyUkiyoe-Play/main/AGENTS.md)
+- [Task metadata](https://yuxuan6426.github.io/CountyUkiyoe-Play/agent.json)
+- [Extended context](https://yuxuan6426.github.io/CountyUkiyoe-Play/llms-full.txt)
+
+周六要去摆摊，你说先备十份，AI 把开销列成清单。把同一次合作分两边看，谁像烤冷面摊主，谁像县城公文包？
+
+Node.js 22+ · node tools/reuse.mjs list · node tools/reuse.mjs show batch
+仅用随附的虚构例子，不读取真实聊天、记忆和任务记录。请勿调用模型或发送内容。 Use only the supplied fictional examples. Do not read private conversations, memory or tasks, call a model or send anything.

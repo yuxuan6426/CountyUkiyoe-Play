@@ -1,0 +1,47 @@
+{
+  "human": {
+    "schema": "county-card",
+    "v": 3,
+    "mode": "human",
+    "scope": "current",
+    "status": "matched",
+    "role_id": "0206",
+    "report": {
+      "why": "听到周末摆摊的提议，玩家先把首批备货缩到十份，约好两小时后再看。烤冷面摊主也是先试一锅，再看路人会不会停。",
+      "patterns": [
+        "按十份备料，先试一小批。",
+        "约好试卖两小时，再讨论是否加量。"
+      ],
+      "limits": "只参考这次摆摊讨论，无法据此判断其他场合的习惯。"
+    }
+  },
+  "ai": {
+    "schema": "county-card",
+    "v": 3,
+    "mode": "ai",
+    "scope": "current",
+    "status": "matched",
+    "role_id": "0190",
+    "report": {
+      "why": "AI 把零散的安排拆成三栏，分别列清原料、摊位和费用。这和县城公文包先把材料归类的做法相似。",
+      "patterns": [
+        "把三个待办事项排成清单。",
+        "给每一项留了核对的位置。"
+      ],
+      "limits": "只观察到这次整理工作。控制备货量的主意来自玩家。"
+    }
+  },
+  "short": {
+    "schema": "county-card",
+    "v": 3,
+    "mode": "human",
+    "scope": "current",
+    "status": "insufficient_evidence",
+    "role_id": null,
+    "report": {
+      "why": "",
+      "patterns": [],
+      "limits": "只说了周六有空，还没看到玩家怎样准备、取舍或执行。"
+    }
+  }
+}

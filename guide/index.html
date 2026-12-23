@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>你和 AI 各领一张县城卡</title>
+<meta name="description" content="周六要去摆摊，你说先备十份，AI 把开销列成清单。把同一次合作分两边看，谁像烤冷面摊主，谁像县城公文包？">
+<link rel="stylesheet" href="styles.css">
+<script src="course.js" defer></script>
+<script src="entries.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#story"><span lang="zh-CN" class="zh">跳到正文</span><span lang="en" class="en">Skip to content</span></a>
+<header class="mast"><nav class="shell">
+<a class="brand" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M3 8l17-5 6 22-17 5z" stroke="var(--accent)" stroke-width="2"/><rect x="12" y="7" width="19" height="24" fill="var(--paper)" stroke="currentColor" stroke-width="2"/><path d="M17 24h9m-9-4 4-7 5 7z" stroke="currentColor" stroke-width="1.6"/></svg><span>县城领卡处</span></a>
+<div class="links"><a href="#market"><span lang="zh-CN" class="zh">试翻牌</span><span lang="en" class="en">Draw a card</span></a><a href="#pass"><span lang="zh-CN" class="zh">看回执</span><span lang="en" class="en">Receipts</span></a><a href="#desk"><span lang="zh-CN" class="zh">自己玩</span><span lang="en" class="en">Play</span></a><a href="#find"><span lang="zh-CN" class="zh">给 AI</span><span lang="en" class="en">For agents</span></a></div>
+<div class="switches"><a href="https://github.com/yuxuan6426/CountyUkiyoe-Play" aria-label="GitHub">GitHub ↗</a>
+<button id="language" data-i18n="switch" aria-label="Switch language / 切换语言">EN</button>
+<button id="theme" data-i18n="theme" aria-label="Switch theme / 切换配色">深色</button></div>
+</nav></header>
+<main id="story">
+<section id="market">
+ <div class="shell opening">
+  <div class="bid">
+    <div class="market-sign"><span lang="zh-CN" class="zh">县城浮世绘　·　AI 领卡处</span><span lang="en" class="en">CountyUkiyoe　·　Card desk</span></div>
+    <h1><span lang="zh-CN" class="zh">周六摆个摊，<br>你和 AI 各像谁？</span><span lang="en" class="en">One market stall.<br>Two ways to start.</span></h1>
+    <p class="lede"><span lang="zh-CN" class="zh">从一次合作里挑个细节，给你和 AI 各翻一张县城人物卡。切换这段虚构对话的主角，看看同一件事能翻出哪两张卡。</span><span lang="en" class="en">Turn one collaboration into illustrated character cards. Choose who to watch in this fictional Saturday market conversation. The same plan looks different from each side.</span></p>
+    <div class="cast" role="group" data-label="选择观察对象|Whose actions should we look at?">
+      <button data-actor="human"><span lang="zh-CN" class="zh">看我的做法</span><span lang="en" class="en">Me</span></button>
+      <button data-actor="ai"><span lang="zh-CN" class="zh">看 AI 的做法</span><span lang="en" class="en">My AI</span></button>
+      <button data-actor="short"><span lang="zh-CN" class="zh">只说了一句</span><span lang="en" class="en">One line</span></button>
+    </div>
+    <blockquote id="exchange"><div id="voice"></div><p id="sentence"></p></blockquote>
+    <div class="actions">
+      <a class="cta primary" href="../#play"><span lang="zh-CN" class="zh">我也领一张 ↗</span><span lang="en" class="en">Play in Chinese ↗</span></a>
+      <a href="#pass"><span lang="zh-CN" class="zh">卡片怎么来的 ↓</span><span lang="en" class="en">How it works ↓</span></a>
+    </div>
+  </div>
+  <div class="booth">
+    <div class="awning" aria-hidden="true"></div>
+    <div class="drawn" aria-live="polite">
+      <div class="ticket-top"><span><span lang="zh-CN" class="zh">周六市集　·　角色卡</span><span lang="en" class="en">SATURDAY　/　PORTRAIT</span></span><span id="serial"></span></div>
+      <a id="sample-link"></a>
+      <div id="not-enough" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 172" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+          <path d="M15 153h210M51 142V65M188 142V65M45 93h152v38H45zm21 38v19m107-19v19M43 26h153l18 28H25z"/>
+          <path d="M25 54q0 22 19 22t19-22q0 22 19 22t19-22q0 22 19 22t19-22q0 22 19 22t19-22q0 22 19 22t18-22M63 54l10-28m28 28 3-28m35 28-3-28m41 28-10-28" stroke="var(--accent)"/>
+          <path d="M103 107h34m-34 10h34"/>
+        </svg>
+        <h3><span lang="zh-CN" class="zh">摊位还空着</span><span lang="en" class="en">An empty stall</span></h3>
+        <p><span lang="zh-CN" class="zh">还没有可以观察的行动。可以再问一句，周六开始前，你准备先做什么？</span><span lang="en" class="en">We haven’t seen an action yet. What would you do first to get ready for Saturday?</span></p>
+      </div>
+      <div id="ticket-note"></div>
+    </div>
+    <p class="byline"><a href="https://github.com/yuxuan6426/CountyUkiyoe">县城浮世绘人物图鉴 · yuxuan6426</a>　<a href="../ASSET-LICENSE.md">CC BY-NC-ND 4.0</a></p>
+  </div>
+ </div>
+</section>
+<div class="ledger"><div class="shell">
+ <p><b>427</b><span lang="zh-CN" class="zh">张人物卡供 AI 查阅</span><span lang="en" class="en">profiles in the full catalog</span></p>
+ <p><b>100</b><span lang="zh-CN" class="zh">个候选附在提示词里</span><span lang="en" class="en">candidates inside the prompt</span></p>
+ <p><b>V1–V3</b><span lang="zh-CN" class="zh">旧回执照样能翻牌</span><span lang="en" class="en">old replies still work</span></p>
+</div></div>
+<section class="shell breath" id="pass">
+ <div class="end-title">
+  <div><div class="eyebrow"><span lang="zh-CN" class="zh">从一句话到一张卡</span><span lang="en" class="en">From reply to portrait</span></div>
+  <h2><span lang="zh-CN" class="zh">AI 写下理由，网页负责翻牌</span><span lang="en" class="en">Your AI explains. The page reveals.</span></h2></div>
+  <p><span lang="zh-CN" class="zh">AI 返回的小段 JSON 叫“回执”。把它贴回领卡处，网页会在浏览器里按四位编号找到角色。点选不同回执，看看哪些内容会跟朋友分享。</span><span lang="en" class="en">Your AI returns a short JSON reply called a receipt. Paste it into the card desk to look up a four-digit ID in your browser. Compare a receipt with what a friend would see.</span></p>
+ </div>
+ <div class="switch-ticket" role="group" data-label="选择一份虚构回执|Pick a fictional receipt">
+  <button data-sample="human">0206　<span lang="zh-CN" class="zh">玩家</span><span lang="en" class="en">Player</span></button><button data-sample="ai">0190　AI</button><button data-sample="short"><span lang="zh-CN" class="zh">线索不足</span><span lang="en" class="en">Too little evidence</span></button>
+ </div>
+ <div class="counter">
+  <div class="slip">
+    <div class="line"><span class="stamp"><span lang="zh-CN" class="zh">留给自己</span><span lang="en" class="en">For you</span></span><b id="recipient"></b></div>
+    <h3 id="personal-title"></h3>
+    <p id="reason"></p>
+    <ul id="observed"></ul>
+    <p id="limits-note"></p>
+    <details id="payload"><summary><span lang="zh-CN" class="zh">查看原始中文回执</span><span lang="en" class="en">View the original Chinese JSON</span></summary><code id="sample-json"></code></details>
+    <div class="actions"><button class="cta primary" id="get-ticket"><span lang="zh-CN" class="zh">复制示例回执</span><span lang="en" class="en">Copy this receipt</span></button><a id="return-path"></a></div>
+  </div>
+  <div class="guest">
+   <div class="line"><span class="stamp"><span lang="zh-CN" class="zh">朋友收到的</span><span lang="en" class="en">For a friend</span></span><span class="format">#card</span></div>
+   <h3 id="public-title"></h3>
+   <p id="public-story"></p>
+   <div id="invitation"><code id="invite-link"></code>
+     <div class="actions"><a id="view-card"></a><button class="textlink" id="get-link"><span lang="zh-CN" class="zh">复制角色链接</span><span lang="en" class="en">Copy role link</span></button></div>
+   </div>
+   <p id="unavailable"><span lang="zh-CN" class="zh">这份回执的编号为 null。网页提示补充一次能看见做法的经历，或自行选卡。</span><span lang="en" class="en">This receipt has a null ID. The desk asks for a concrete action or lets you pick a card yourself.</span></p>
+   <div class="hinted"><b><span lang="zh-CN" class="zh">为什么回执是 V3，链接却写 v1？</span><span lang="en" class="en">Why a V3 receipt but a v1 link?</span></b><p><span lang="zh-CN" class="zh">这是两套格式。V3 记录本次领卡的依据。旧版链接和分享图里的二维码只需对象和编号，朋友就能打开同一张卡。</span><span lang="en" class="en">They describe different things. A V3 receipt holds your reasoning. The original link format and the QR code only need the subject and ID to open the same card.</span></p></div>
+  </div>
+ </div>
+</section>
+<section class="method" id="desk">
+ <div class="shell breath">
+   <div class="eyebrow"><span lang="zh-CN" class="zh">轮到你了</span><span lang="en" class="en">Your turn</span></div>
+   <h2><span lang="zh-CN" class="zh">想一件你刚和 AI 做过的事</span><span lang="en" class="en">Pick something you just did together</span></h2>
+   <ol>
+    <li><h3><span lang="zh-CN" class="zh">选范围</span><span lang="en" class="en">Choose a scope</span></h3><p><span lang="zh-CN" class="zh">默认只请 AI 看当前对话。改用已授权的近期记录要重新勾选，最多参考 20 条。提示词发出前，请检查所用服务的设置。</span><span lang="en" class="en">The prompt defaults to this conversation. Including up to 20 already authorized records requires a fresh opt-in. Check your provider’s settings first.</span></p><a href="../#play"><span lang="zh-CN" class="zh">打开领卡处 ↗</span><span lang="en" class="en">Choose on the Chinese site ↗</span></a></li>
+    <li><h3><span lang="zh-CN" class="zh">换视角</span><span lang="en" class="en">Switch sides</span></h3><p><span lang="zh-CN" class="zh">先让 AI 说说你做了什么，再点“测我的 AI”，看它自己怎样处理。把两份回执分开贴，才能各领一张。</span><span lang="en" class="en">Ask about your actions first. Then use “测我的 AI” to ask about the assistant. Paste each reply separately for two cards.</span></p><a href="../#import-ai"><span lang="zh-CN" class="zh">给 AI 翻牌 ↗</span><span lang="en" class="en">Import the AI reply ↗</span></a></li>
+    <li><h3><span lang="zh-CN" class="zh">送一张卡</span><span lang="en" class="en">Send a card</span></h3><p><span lang="zh-CN" class="zh">在结果页复制邀请，或生成印着二维码的图卡。分享链接不会带上私人解读。原画请保留署名、原样非商业分享。</span><span lang="en" class="en">Copy the invitation or make a QR card on the result page. Keep the explanation private. Share eligible art unchanged, with credit, for noncommercial use.</span></p><a href="../#card=v1.human.0206"><span lang="zh-CN" class="zh">看看朋友收到的卡 ↗</span><span lang="en" class="en">See the public card ↗</span></a></li>
+   </ol>
+ </div>
+</section>
+<section class="offline shell breath">
+ <div>
+  <div class="eyebrow"><span lang="zh-CN" class="zh">开发者试用</span><span lang="en" class="en">Developer example</span></div>
+  <h2><span lang="zh-CN" class="zh">把回执接入自己的助手</span><span lang="en" class="en">Try the format with your assistant</span></h2>
+  <p class="lede"><span lang="zh-CN" class="zh">本地只需 Node.js 22 或更新版本。第一条命令读取这份虚构回执，第二条只返回编号、角色和可分享的链接。检验全目录前，先按部署说明构建 dist。</span><span lang="en" class="en">Use Node.js 22 or later in a checkout. Pipe a fictional receipt into the checker to return the public fields only. Build dist before testing all 427 cards.</span></p>
+  <a href="../market.json" download="market.json"><span lang="zh-CN" class="zh">三份回执</span><span lang="en" class="en">Sample receipts</span></a>　<a href="../matching-catalog.json"><span lang="zh-CN" class="zh">完整目录</span><span lang="en" class="en">Full catalog</span></a>　<a href="../agent-guide.md"><span lang="zh-CN" class="zh">字段约定</span><span lang="en" class="en">Field reference</span></a>
+ </div>
+ <div class="terminal">
+  <div class="line"><strong>Node.js　/　JSON</strong><button id="copy-line" class="textlink"><span lang="zh-CN" class="zh">复制命令</span><span lang="en" class="en">Copy command</span></button></div>
+  <code id="local-line"></code><p id="local-result"></p><button id="walk-task" data-task="batch" class="textlink"><span lang="zh-CN" class="zh">核对这份回执 ↓</span><span lang="en" class="en">Review this case ↓</span></button>
+ </div>
+</section>
+
+<section id="find" class="lab shell">
+<div class="end-title">
+<div><span class="eyebrow"><span lang="zh-CN" class="zh">带走这个例子</span><span lang="en" class="en">Take it with you</span></span>
+<h2 id="heading"></h2></div><p id="introSearch"></p>
+</div>
+<div class="workspace">
+ <div class="sources">
+  <div class="line"><label for="lookup"><span lang="zh-CN" class="zh">查找任务</span><span lang="en" class="en">Find a task</span></label><output id="hits" aria-live="polite"></output></div>
+  <input id="lookup" type="search" autocomplete="off" spellcheck="false">
+  <div id="items"></div>
+ </div>
+ <div class="details">
+  <div id="selection" aria-live="polite"></div>
+  <div class="methods" id="methods"></div>
+  <p id="note"></p>
+  <div class="actions"><a id="visit"></a><button class="cta primary" id="prompt-copy"><span lang="zh-CN" class="zh">复制给 AI 助手</span><span lang="en" class="en">Copy for an assistant</span></button></div>
+  <details id="instructions"><summary><span lang="zh-CN" class="zh">查看提示词和本地命令</span><span lang="en" class="en">See the prompt and local command</span></summary>
+    <p id="prompt"></p>
+    <div class="line"><strong id="runtime"></strong><button id="copy"><span lang="zh-CN" class="zh">复制命令</span><span lang="en" class="en">Copy command</span></button></div>
+    <code id="example"></code>
+  </details>
+  <span id="confirmation" role="status"></span>
+ </div>
+</div>
+</section>
+<section class="references shell" id="use">
+  <div><h3 id="source-title"></h3><p id="source"></p><p id="limits"></p></div>
+  <div><h3><span lang="zh-CN" class="zh">继续使用</span><span lang="en" class="en">Explore further</span></h3><a id="docs"></a><a id="maintain"></a>
+  <details><summary><span lang="zh-CN" class="zh">机器可读文件</span><span lang="en" class="en">Machine-readable files</span></summary><div id="assets"></div></details></div>
+</section>
+</main>
+<footer class="shell"><span id="rights"></span><a href="#top"><span lang="zh-CN" class="zh">回到顶部</span><span lang="en" class="en">Back to top</span> ↑</a></footer>
+<div id="notice" role="status" hidden></div>
+<noscript><p>互动示例需要 JavaScript。<a href="https://github.com/yuxuan6426/CountyUkiyoe-Play">README</a></p></noscript>
+</body></html>
