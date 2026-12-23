@@ -30,8 +30,10 @@ def public_base(value):
     if not value:
         return ''
     url = urlsplit(value)
-    if url.scheme not in {'http', 'https'} or not url.hostname or url.username or url.query or url.fragment:
+    if url.scheme not in {'http', 'https'} or not url.hostname or url.username is not None or url.password is not None or url.query or url.fragment:
         raise ValueError('PUBLIC_BASE_URL must be an absolute site URL without credentials, query or fragment.')
+    if any(char.isspace() or ord(char) < 32 or char == chr(92) for char in value) or (url.port is not None and not url.port):
+        raise ValueError('PUBLIC_BASE_URL contains an invalid character or port.')
     return value.rstrip('/') + '/'
 
 
@@ -117,21 +119,11 @@ def build(output, base, gallery_source):
                            for key, value in variables.items())
     (output / 'catalog.mjs').write_text(catalog_code, encoding='utf-8', newline='\n')
 
-    # Give the entry point and its imports the same cache version per build.
-    version_inputs = [catalog_code.encode('utf-8'), *((PUBLIC / name).read_bytes()
-                                                      for name in ('app.mjs', 'core.mjs', 'qrcode.mjs', 'style.css'))]
-    version = hashlib.sha256(b'\0'.join(version_inputs)).hexdigest()[:12]
-    app = (PUBLIC / 'app.mjs').read_text(encoding='utf-8')
-    for name in ('catalog.mjs', 'core.mjs', 'qrcode.mjs'):
-        app = app.replace(f"'./{name}'", f"'./{name}?v={version}'")
-    (output / 'app.mjs').write_text(app, encoding='utf-8', newline='\n')
+    # finish_release versions the entry point and all module references together.
     html = (PUBLIC / 'index.html').read_text(encoding='utf-8')
     html = html.replace(WIKI_GALLERY, gallery_base).replace(WIKI_QUIZ, quiz_base)
-    for name in ('style.css', 'app.mjs'):
-        html = html.replace(f'"./{name}"', f'"./{name}?v={version}"')
     if base:
-        featured = next(role for role in roles if role['id'] == '0055')
-        image_url = gallery_base + f'gallery/characters/{featured["slug"]}/portrait.jpg'
+        image_url = base + 'portraits/0055.jpg'
         metadata = f'<meta property="og:image" content="{escape(image_url)}">\n'
         html = html.replace('</head>', metadata + '</head>')
     (output / 'index.html').write_text(html, encoding='utf-8', newline='\n')

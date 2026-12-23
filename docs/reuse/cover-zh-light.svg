@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="194" viewBox="0 0 800 194" role="img" aria-labelledby="t">
+<title id="t">县城领卡处 · 县城浮世绘 · 领卡处 · 0206   /   0190</title>
+<defs><pattern id="swiss-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+<path d="M24 0H0V24" fill="none" stroke="#F1F5F9" stroke-width="1.5"/></pattern></defs>
+<rect width="800" height="194" fill="#FFFFFF"/>
+<rect x="1" y="1" width="798" height="192" fill="url(#swiss-grid)" stroke="#0F172A" stroke-width="1.5"/>
+<g fill="#0F172A" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect x="35" y="32" width="10" height="10" fill="#C2410C"/>
+<text x="57" y="44" font-size="17" font-weight="600" fill="#334155">县城浮世绘 · 领卡处</text>
+<text x="32" y="108" font-size="45" font-weight="650">县城领卡处</text>
+<text x="35" y="157" fill="#C2410C" font-size="18" font-weight="600" font-family="Consolas, Cascadia Code, monospace">0206   /   0190</text>
+</g>
+<path d="M507 25V169" fill="none" stroke="#CBD5E1"/>
+<g transform="translate(536 25)" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="square">
+<g fill="none" stroke="#0F172A" stroke-width="2"><path d="M34 34l75-18 21 95-76 17z"/><rect x="109" y="23" width="84" height="103" fill="#FFFFFF"/><path d="M126 98h49m-49 12h24M56 61l37-9m-34 22 36-8m-32 21 23-6"/><path d="M123 43h55v40h-55z" stroke="#C2410C"/><path stroke="#C2410C" d="m135 62 11 11 20-21"/></g></g>
+</svg>

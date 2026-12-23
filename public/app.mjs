@@ -9,10 +9,8 @@ const promptText = byId('prompt-text');
 const copyButtons = document.querySelectorAll('[data-copy-mode]');
 const reply = byId('reply');
 const portrait = byId('role-portrait');
-const heroPortrait = byId('hero-portrait');
-const useHeroBackup = () => { heroPortrait.src = './portraits/0055.jpg'; };
-if (heroPortrait.complete && !heroPortrait.naturalWidth) useHeroBackup();
-else heroPortrait.addEventListener('error', useHeroBackup, { once: true });
+const scope = byId('source-scope');
+let copyRequest = 0;
 const shareText = byId('share-text');
 const picker = byId('role-picker');
 const roleSearch = byId('role-search');
@@ -35,6 +33,10 @@ async function copyText(value) {
 }
 
 function updateConsent() {
+  ++copyRequest;
+  byId('scope-text').textContent = scope.value === 'current'
+    ? '我同意让 AI 只根据本次对话来领卡。'
+    : '我同意让 AI 参考它已有权限读取的聊天、记忆和任务记录。';
   for (const button of copyButtons) button.setAttribute('aria-disabled', String(!consent.checked));
   byId('copy-status').textContent = '';
   if (consent.checked) return;
@@ -42,6 +44,10 @@ function updateConsent() {
   promptText.value = '';
 }
 
+scope.addEventListener('change', () => {
+  consent.checked = false;
+  updateConsent();
+});
 consent.addEventListener('change', updateConsent);
 updateConsent();
 
@@ -51,18 +57,19 @@ for (const button of copyButtons) button.addEventListener('click', async () => {
     consent.focus();
     return;
   }
+  const request = ++copyRequest;
   selectMode(button.dataset.copyMode);
   const returnUrl = new URL(mode === 'ai' ? '#import-ai' : '#import', pageBase).href;
   const catalogUrl = new URL('matching-catalog.json', pageBase).href;
-  const value = makePrompt({ mode, returnUrl, catalogUrl, galleryUrl: galleryBase }, roles);
+  const value = makePrompt({ mode, scope: scope.value, returnUrl, catalogUrl, galleryUrl: galleryBase }, roles);
   try {
     await copyText(value);
-    if (!consent.checked) return;
+    if (request !== copyRequest || !consent.checked) return;
     promptText.hidden = true;
     promptText.value = '';
     byId('copy-status').textContent = '已复制。发给你的 AI，再把回复贴回来。';
   } catch {
-    if (!consent.checked) return;
+    if (request !== copyRequest || !consent.checked) return;
     promptText.hidden = false;
     promptText.value = value;
     promptText.focus();
@@ -71,14 +78,27 @@ for (const button of copyButtons) button.addEventListener('click', async () => {
   }
 });
 
-function gotoPrompt() {
-  if (location.hash.startsWith('#card=') || location.hash === '#import-ai') history.replaceState(null, '', new URL('./', location.href));
-  selectMode('human');
+function clearReading() {
   currentCard = undefined;
+  reply.value = '';
+  shareText.value = '';
+  shareText.hidden = true;
+  roleSearch.value = '';
+  picker.hidden = true;
+  byId('result').hidden = true;
+  byId('import-status').textContent = '';
+  byId('result-status').textContent = '';
   showReport();
   clearPreview();
-  shareText.hidden = true;
-  byId('result').hidden = true;
+}
+
+function gotoPrompt() {
+  if (location.hash) history.replaceState(null, '', new URL('./', location.href));
+  selectMode('human');
+  clearReading();
+  scope.value = 'current';
+  consent.checked = false;
+  updateConsent();
   byId('prompt-title').focus();
   byId('prompt-section').scrollIntoView({ block: 'start' });
 }
@@ -118,8 +138,7 @@ function showResult(card, focus = true) {
   shareText.hidden = true;
   clearPreview();
   byId('role-picker').hidden = true;
-  portrait.dataset.backup = new URL(`./portraits/${card.role.id}.jpg`, location.href).href;
-  portrait.src = new URL(`gallery/characters/${card.role.slug}/portrait.jpg`, galleryBase).href;
+  portrait.src = new URL(`./portraits/${card.role.id}.jpg`, location.href).href;
   portrait.alt = `${card.role.name}的原创虚构人物插画`;
   const cardUrl = new URL('site/character.html', galleryBase);
   cardUrl.searchParams.set('card', card.role.slug);
@@ -136,57 +155,52 @@ function showResult(card, focus = true) {
   byId('result').scrollIntoView({ block: 'start' });
 }
 
-portrait.addEventListener('error', () => {
-  if (portrait.dataset.backup && portrait.src !== portrait.dataset.backup) portrait.src = portrait.dataset.backup;
-});
-
 async function portraitForPoster() {
-  if (new URL(portrait.src).origin === location.origin) {
-    await portrait.decode();
-    return portrait;
-  }
-  const image = new Image();
-  image.crossOrigin = 'anonymous';
-  image.src = portrait.src;
-  try {
-    await image.decode();
-  } catch {
-    image.src = portrait.dataset.backup;
-    await image.decode();
-  }
-  return image;
+  await portrait.decode();
+  return portrait;
 }
 
 function checkLink() {
   const card = readShare(location.hash, roles);
-  if (card) showResult(card, false);
+  if (card) {
+    clearReading();
+    selectMode(card.mode);
+    showResult(card, false);
+  }
   else if (location.hash === '#import' || location.hash === '#import-ai') {
+    clearReading();
     selectMode(location.hash === '#import-ai' ? 'ai' : 'human');
     byId('import').scrollIntoView({ block: 'start' });
   }
   else if (location.hash.startsWith('#card=')) {
-    byId('import-status').textContent = '请从领题开始，或用这页的示例领一张卡。';
     gotoPrompt();
+    byId('copy-status').textContent = '这条领卡链接无法识别。请从领题开始，或用这页的示例领一张卡。';
+  } else if (!location.hash && currentCard?.source === '角色分享') {
+    clearReading();
+    selectMode('human');
   }
 }
 window.addEventListener('hashchange', checkLink);
 checkLink();
 
 function showLocalCard(card) {
-  if (location.hash.startsWith('#card=')) history.replaceState(null, '', new URL('./', location.href));
+  if (location.hash.startsWith('#card=') || location.hash === '#import' || location.hash === '#import-ai') {
+    history.replaceState(null, '', new URL('./', location.href));
+  }
   byId('import-status').textContent = '';
   showResult(card);
 }
 
 byId('example').addEventListener('click', () => {
+  reply.value = '';
   const input = JSON.stringify(makeExampleReceipt(mode));
   const card = matchCard(readReply(input, roles, mode), roles);
   showLocalCard({ ...card, source: '示例卡' });
 });
 
 function renderRoleOptions() {
-  const query = roleSearch.value.normalize('NFKC').trim();
-  const matches = roles.filter(role => role.id.includes(query) || role.name.normalize('NFKC').includes(query));
+  const query = roleSearch.value.normalize('NFKC').trim().toLowerCase();
+  const matches = roles.filter(role => role.id.includes(query) || role.name.normalize('NFKC').toLowerCase().includes(query) || role.slug.includes(query));
   roleOptions.replaceChildren(...matches.slice(0, visibleRoles).map(role => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -198,7 +212,7 @@ function renderRoleOptions() {
     });
     return button;
   }));
-  byId('role-search-status').textContent = matches.length ? '' : '没有找到角色，请换一个名称或编号。';
+  byId('role-search-status').textContent = matches.length ? `找到 ${matches.length} 张，已显示 ${Math.min(visibleRoles, matches.length)} 张。` : '没有找到角色，请换一个名称或编号。';
   roleMore.hidden = matches.length <= visibleRoles;
 }
 
@@ -333,6 +347,7 @@ function drawCard(card, image) {
   ctx.font = `19px ${bodyFont}`;
   ctx.fillText('原创肖像：县城浮世绘人物图鉴 · yuxuan6426', 56, 1398, 508);
   ctx.fillText('CC BY-NC-ND 4.0', 56, 1426);
+  ctx.fillText('github.com/yuxuan6426/CountyUkiyoe', 56, 1454, 508);
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('请重试生成分享图。')), 'image/png'));
 }
 

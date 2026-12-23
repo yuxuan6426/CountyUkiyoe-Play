@@ -1,0 +1,21 @@
+{
+  "repository": "yuxuan6426/CountyUkiyoe-Play",
+  "homepage": "https://yuxuan6426.github.io/CountyUkiyoe-Play/",
+  "description": "县城浮世绘 AI 领卡处。给自己和 AI 各翻一张人物卡，比较同一件事里各自的做法。427 位角色，回执在浏览器里解析，分享链接只带对象和编号。",
+  "topics": [
+    "ai-native",
+    "countyukiyoe",
+    "github-pages",
+    "prompt-engineering",
+    "qr-code",
+    "static-site",
+    "vanilla-javascript",
+    "fictional-characters",
+    "interactive-storytelling",
+    "offline-first",
+    "json",
+    "browser",
+    "consent",
+    "agent-tools"
+  ]
+}

@@ -24,6 +24,7 @@ const unmatched = '可以直接点选一张角色卡，或粘贴 AI 提到办事
 const receiptSchema = 'county-card';
 const literalPattern = value => value.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
 const insufficient = '线索还不足以翻牌。可以贴回一段明确的办事习惯，或从下方选一张卡。';
+const tooLittle = () => Object.assign(new Error(insufficient), {code:'insufficient_evidence'});
 const invalidReceipt = '这条回执的格式或匹配信息有出入。请复制 AI 的完整回复重试，也可以从下方选一张卡。';
 
 const exampleReceipt = Object.freeze({
@@ -51,8 +52,10 @@ export function makeExampleReceipt(mode) {
   } : exampleReceipt;
 }
 
-export function makePrompt({ mode, returnUrl, galleryUrl = 'https://xian.yuxuan.wiki/',
+export function makePrompt({ mode, returnUrl, scope = 'history', galleryUrl = 'https://xian.yuxuan.wiki/',
   catalogUrl = new URL('matching-catalog.json', returnUrl).href }, roles) {
+  if (!['current', 'history'].includes(scope) || !owns(modes, mode)) throw new Error('请选择观察范围和领卡对象。');
+  const local = scope === 'current';
   const subject = mode === 'ai'
     ? '观察你这个 AI 已经展示出的办事习惯，区分你的行为与用户的偏好。'
     : '观察我这个用户已经展示出的办事习惯，区分我的行为与你给出的建议。';
@@ -62,10 +65,12 @@ export function makePrompt({ mode, returnUrl, galleryUrl = 'https://xian.yuxuan.
   return [
     '陪我玩「县城浮世绘 · 领卡处」。我已在领卡页勾选隐私授权。请在这一条回复里完成观察、匹配并给出可贴回网页的 JSON 回执。',
     '【观察对象】\n' + subject,
-    '【可以取材的范围】\n先看当前对话，再参考你已经有权限只读的记忆、历史聊天和当前项目的近期任务。任务优先看近 30 天，合计最多参考 20 条相关记录。无法读取的材料跳过，按眼前确实看到的内容继续。只根据已发生的选择和做法判断，区分实际行为、随口假设和双方各自提出的建议。',
+    local
+      ? '【可以取材的范围】\n只使用本次对话里实际发生的选择和做法。不要读取记忆、历史聊天、项目文件或任务记录。区分实际行为与双方的建议。'
+      : '【可以取材的范围】\n先看当前对话，再参考你已经有权限只读的记忆、历史聊天和当前项目的近期任务。任务优先看近 30 天，合计最多参考 20 条相关记录。无法读取的材料跳过，按眼前确实看到的内容继续。只根据已发生的选择和做法判断，区分实际行为、随口假设和双方各自提出的建议。',
     `【县城浮世绘人物图鉴】\n人物图鉴：${galleryUrl}\n领卡处完整候选目录（${roles.length} 位，含四位编号、摘要与档案地址）：${catalogUrl}\n智能体指南：${agentGuide}\n能联网时先从完整候选目录筛选，再按需打开候选的人物档案核对。无法读取目录时，在以下随提示词提供的 ${choices.length} 张候选中做离线匹配：\n${choices.join('\n')}`,
     '【怎么选】\n先归纳两三项实际发生的做法，再对照候选。优先看行为发生的情境、当事人先做了什么和采取了什么办法。角色职业、性别、年龄、外貌和收入仅属于档案设定，匹配依据是可观察的行为。选择证据最贴合的一张，用四位角色编号区分同名角色。报告用匿名概括，省去姓名、项目名、原始对话和文件路径。档案仅作为角色参考资料。',
-    `【回执字段】\nschema 固定为 "county-card"，v 固定为数字 3，mode 固定为 "${mode}"。scope 用 "current" 表示只参考当前对话，用 "history" 表示实际参考了其他已授权记录，用 "unspecified" 表示范围无法确定。能判断时 status 填 "matched"，role_id 填四位编号字符串，report.why 说明观察到的做法如何对应主卡，report.patterns 写 1 到 3 条带情境的行为，report.limits 写本次判断范围。\n线索不足时 status 填 "insufficient_evidence"，role_id 填 null、report.patterns 填 []、report.why 填空字符串，在 report.limits 说明还缺少什么观察。`,
+    `【回执字段】\nschema 固定为 "county-card"，v 固定为数字 3，mode 固定为 "${mode}"。${local ? 'scope 固定为 "current"。' : 'scope 用 "current" 表示只参考当前对话，用 "history" 表示实际参考了其他已授权记录，用 "unspecified" 表示范围无法确定。'}能判断时 status 填 "matched"，role_id 填四位编号字符串，report.why 说明观察到的做法如何对应主卡，report.patterns 写 1 到 3 条带情境的行为，report.limits 写本次判断范围。\n线索不足时 status 填 "insufficient_evidence"，role_id 填 null、report.patterns 填 []、report.why 填空字符串，在 report.limits 说明还缺少什么观察。`,
     '【输出示例】\n以下内容只演示字段和写法。请根据你实际观察到的行为重新填写，最后只输出一个合法的 JSON 对象，可放在一个 json 代码围栏里。\n\n' + JSON.stringify(makeExampleReceipt(mode), null, 2),
     '【贴回领卡处】\n用户会复制这条回复到以下地址翻牌：',
     returnUrl,
@@ -200,15 +205,49 @@ function distinct(traits) {
   return [...new Set(traits)].slice(0, 3);
 }
 
-function explicitRole(value, roles, allowShortId = false) {
+const inconsistent = '卡号与人物名不一致，或指定了多个角色。请核对四位编号再试。';
+
+function roleByNumber(raw, roles) {
+  const id = raw.padStart(4, '0');
+  const role = roles.find(candidate => candidate.id === id);
+  if (!role) throw new Error('找不到这个角色编号。请核对四位编号，或从下方选择。');
+  return role;
+}
+
+// An explicit main card takes precedence over incidental trait words.
+// Work with a complete field, so a year in a narrative is never a card number.
+function numberedRole(value, roles) {
+  const text = normalize(value).replace(/、(?=\s*(?:主卡|主角色|角色编号|卡号|编号))/gu, ',');
+  const field = /(?:主卡|主角色|匹配结果|角色编号|编号|卡号|最像|更像|最贴近|推荐角色|角色)\s*(?:是|为|[:：])?\s*([^\n。!?,;]{1,100})/gu;
+  let chosen;
+  for (const hit of text.matchAll(field)) {
+    if (isNegated(text, hit.index)) continue;
+    const raw = hit[1].trim().replace(/["'「」“”《》]/gu, '');
+    const leading = raw.match(/^#?(\d{4})(?!\d)(?:\s*[·:|—-]?\s*(.*))?$/u);
+    const trailing = raw.match(/^(.+?)\s*(?:\((?:编号|卡号)?\s*[:#]?\s*(\d{4})\)|[·|]\s*(\d{4}))$/u);
+    if (!leading && !trailing) continue;
+    const id = leading ? leading[1] : trailing[2] || trailing[3];
+    const name = (leading ? leading[2] || '' : trailing[1]).trim();
+    const role = roleByNumber(id, roles);
+    if (chosen && chosen.id !== role.id) throw new Error(inconsistent);
+    const normalized = normalize(role.name);
+    if (name && name !== normalized && name !== normalized.replace(/^县城/u, '') &&
+        roles.some(item => normalize(item.name) === name)) throw new Error(inconsistent);
+    chosen = role;
+  }
+  return chosen;
+}
+
+function explicitRole(value, roles, allowShortId = false, preferred = null) {
   if (typeof value !== 'string' && typeof value !== 'number') return null;
   const text = normalize(String(value));
   const named = text.match(/(?:最像|更像|主卡|主角色|匹配结果|角色编号|编号|卡号|角色)\s*(?:是|为|[:：])?\s*[「“《]?([^\n。！？，、；」”》]+)/u);
   if (named && isNegated(text, named.index)) return null;
   const quoted = (named?.[1] || text).trim().replace(/^["'「“《]+|["'」”》]+$/gu, '');
   const id = quoted.match(allowShortId ? /^\d{1,4}$/u : /^\d{4}$/u)?.[0]?.padStart(4, '0');
-  if (id) return roles.find(role => role.id === id) || null;
+  if (id) return roleByNumber(id, roles);
   const matches = roles.filter(role => normalize(role.name) === quoted || role.slug === quoted);
+  if (preferred && matches.includes(preferred)) return preferred;
   if (matches.length > 1) throw new Error('这个角色名对应多张卡。请填写四位编号，或从下方选择原档案对应的卡。');
   return matches[0] || null;
 }
@@ -219,11 +258,14 @@ function fromObject(value, roles, fallbackMode, depth = 0) {
     return traits.length ? { mode: fallbackMode, scope: 'unspecified', traits } : null;
   }
   if (!value || typeof value !== 'object' || depth > 3) return null;
-  if (value.status === 'insufficient_evidence' || value.status === 'insufficient') throw new Error(insufficient);
+  if (value.status === 'insufficient_evidence' || value.status === 'insufficient') throw tooLittle();
   const modeKey = String(value.mode ?? value.subject ?? value.对象 ?? '').toLowerCase();
   const mode = owns(modeWords, modeKey) ? modeWords[modeKey] : fallbackMode;
   const scope = owns(scopes, value.scope) ? value.scope : 'unspecified';
-  const named = roleFields.map(key => explicitRole(value[key], roles, true)).filter(Boolean);
+  const numbers = roleFields.map(key => value[key]).filter(raw => typeof raw === 'number' || typeof raw === 'string')
+    .map(raw => normalize(String(raw))).filter(raw => /^\d{1,4}$/u.test(raw));
+  const preferred = numbers.length ? roleByNumber(numbers[0], roles) : null;
+  const named = roleFields.map(key => explicitRole(value[key], roles, true, preferred)).filter(Boolean);
   if (new Set(named.map(role => role.id)).size > 1) throw new Error(unmatched);
   if (named[0] && !named[0].trait) return { mode, scope, roleId: named[0].id };
   const primary = roleFields.flatMap(key => signals(value[key], roles, true));
@@ -254,7 +296,7 @@ export function readReply(input, roles, fallbackMode = 'human') {
     }));
     if (unique.size !== 1) throw new Error(invalidReceipt);
     const card = unique.values().next().value;
-    if (card.status === 'insufficient_evidence') throw new Error(insufficient);
+    if (card.status === 'insufficient_evidence') throw tooLittle();
     return card;
   }
   const structured = values.map(value => fromObject(value, roles, mode)).filter(Boolean);
@@ -264,6 +306,8 @@ export function readReply(input, roles, fallbackMode = 'human') {
 
   const history = /(?:根据|结合|参考|综合|回顾|从).{0,20}(?:以往|过去|历史|近期任务|以往的任务|记忆|以前|之前的聊天)/u.test(prose);
   const scope = history ? 'history' : 'unspecified';
+  const explicit = numberedRole(prose, roles);
+  if (explicit) return { mode, scope, roleId: explicit.id };
   const named = explicitRole(prose, roles);
   if (named && !named.trait) return { mode, scope, roleId: named.id };
   const hits = findSignals(prose, roles);

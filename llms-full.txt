@@ -1,0 +1,63 @@
+# CountyUkiyoe-Play
+
+> You want to try selling ten servings at the Saturday market. Your assistant turns the costs into a checklist. Follow one exchange to see how it yields two different character cards.
+
+- [Repository](https://github.com/yuxuan6426/CountyUkiyoe-Play)
+- [中英文任务指南](https://yuxuan6426.github.io/CountyUkiyoe-Play/guide/)
+- [English guide](https://yuxuan6426.github.io/CountyUkiyoe-Play/guide/?lang=en)
+- [Instructions](https://raw.githubusercontent.com/yuxuan6426/CountyUkiyoe-Play/main/AGENTS.md)
+- [Task metadata](https://yuxuan6426.github.io/CountyUkiyoe-Play/agent.json)
+- [Extended context](https://yuxuan6426.github.io/CountyUkiyoe-Play/llms-full.txt)
+
+周六要去摆摊，你说先备十份，AI 把开销列成清单。把同一次合作分两边看，谁像烤冷面摊主，谁像县城公文包？
+
+Node.js 22+ · node tools/reuse.mjs list · node tools/reuse.mjs show batch
+仅用随附的虚构例子，不读取真实聊天、记忆和任务记录。请勿调用模型或发送内容。 Use only the supplied fictional examples. Do not read private conversations, memory or tasks, call a model or send anything.
+
+## batch · 玩家说只备十份，为什么是烤冷面摊主？ / Why does a ten-serving trial suggest the noodle vendor?
+
+[examples/market.json](https://github.com/yuxuan6426/CountyUkiyoe-Play/blob/main/examples/market.json#L8)
+node tools/reuse.mjs show batch
+读取周末摊位示例里的玩家回执，在本地解析四位编号。 Parse the player’s receipt locally to get its four-digit card ID.
+玩家先试十份，得到 0206。分享链接以 #card=v1.human.0206 结尾。 The player tries ten servings. Card 0206 has the public fragment #card=v1.human.0206.
+
+## partner · 同一次合作，AI 为什么领到另一张卡？ / Why does the assistant get a different card?
+
+[examples/market.json](https://github.com/yuxuan6426/CountyUkiyoe-Play/blob/main/examples/market.json#L24)
+node tools/reuse.mjs show partner
+同一场摆摊讨论里，玩家决定试卖，AI 归纳待办。 In the same scene the player sets up a trial and the assistant organizes the work.
+AI 的三栏清单对应 0190 县城公文包。链接以 #card=v1.ai.0190 结尾。 The assistant’s three-column list maps to 0190, the briefcase. The URL ends in #card=v1.ai.0190.
+
+## pause · 只有“周六有空”，该填什么？ / What if the only reply is “Saturday works”?
+
+[examples/market.json](https://github.com/yuxuan6426/CountyUkiyoe-Play/blob/main/examples/market.json#L39)
+node tools/reuse.mjs show pause
+缺少可观察的做法时，保留空卡结果。 A reply without observable choices can remain unmatched.
+status 为 insufficient_evidence，role_id 为 null，patterns 为空数组。核验工具不生成分享链接。 The status is insufficient_evidence, role_id is null and patterns is empty. The checker returns no link.
+
+## scope · 怎样只让 AI 参考本次对话？ / How do I keep the prompt to this conversation?
+
+[public/app.mjs](https://github.com/yuxuan6426/CountyUkiyoe-Play/blob/main/public/app.mjs#L47)
+node tools/reuse.mjs show scope
+比较两种提示词，检查改选范围后的同意状态。 Compare the two prompt variants and the consent state after a change.
+每次改选需重新勾选，默认范围为 current。扩展时只参考已有权限的记录，合计至多 20 条。 The default is current. Changing scope requires fresh consent. The extended prompt allows up to 20 already authorized records.
+
+## names · 同名的两位陆国富，怎样防止发错卡？ / How are the two Lu Guofu cards kept separate?
+
+[public/core.mjs](https://github.com/yuxuan6426/CountyUkiyoe-Play/blob/main/public/core.mjs#L219)
+node tools/reuse.mjs show names
+用编号确认主卡，冲突时给玩家重新选择的机会。 Use the primary ID and let the player resolve an ambiguous reply.
+0005 和 2978 可以用编号分别指定。仅给同名或编号冲突会要求核对。 IDs 0005 and 2978 distinguish the entries. A shared name alone or a conflicting ID requires review.
+
+## share · 哪些内容会跟着卡片分享？ / What travels with a shared card?
+
+[public/core.mjs](https://github.com/yuxuan6426/CountyUkiyoe-Play/blob/main/public/core.mjs#L350)
+node tools/reuse.mjs show share
+区分 V3 私人解读与兼容旧链接的公开角色地址。 Separate the V3 explanation from the public role URL.
+链接使用 #card=v1.对象.编号。回执里的解释、表现和判断边界留在本页。 The fragment uses #card=v1.mode.id. The explanation, observations and limits stay out of that link.
+
+图鉴提供 427 个虚构角色。提示词内附 100 个离线候选。网页识别贴回的文字和 V1 至 V3 回执，只按可观察的行为解释这一次合作。 The gallery supplies 427 fictional characters. The prompt carries 100 candidates for offline use. The card desk understands prose and V1–V3 receipts for one observed exchange.
+
+这是一次角色游戏。匹配不能用于判断真实身份或心理特征。使用外部 AI 时，实际取材与保存方式由该服务决定。 This is a character game. A match cannot assess someone’s real identity or psychology. An external AI service handles any information you give it under its own settings.
+
+县城浮世绘人物图鉴 · yuxuan6426　肖像 CC BY-NC-ND 4.0　代码 AGPL-3.0-only CountyUkiyoe · yuxuan6426　Portraits CC BY-NC-ND 4.0　Code AGPL-3.0-only
